@@ -888,9 +888,226 @@ function StatusBadge({ status }) {
 // ============================================================================
 // MAIN APPLICATION
 // ============================================================================
+const DEFAULT_SITE_SETTINGS = {
+  brandName: "URAAN",
+  tagline: "TOURS & TRAVELS",
+  logoUrl: "",
+  aboutTitle: "About URAAN Tours & Travels",
+  aboutDescription: "We craft memorable, budget-friendly, and customized travel experiences across India.",
+  notes: "100% transparent pricing. 24/7 WhatsApp support during your trip.",
+  founderName: "Partha Pratim Maiti",
+  founderRole: "Founder & Managing Director",
+  founderBio: "Passionate traveler dedicated to making every journey safe, comfortable, and unforgettable.",
+  founderPhoto: ""
+};
+
+// 1. Admin Portal -> Brand, About Us & Founder Editor Tab
+function AdminBrandAboutTab({ settings, onSave }) {
+  const [form, setForm] = React.useState(settings);
+  const [savedMsg, setSavedMsg] = React.useState("");
+
+  const handleImageUpload = (e, field) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      alert("Please choose an image smaller than 1.5MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setForm((prev) => ({ ...prev, [field]: reader.result }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(form);
+    setSavedMsg("All changes saved successfully!");
+    setTimeout(() => setSavedMsg(""), 3000);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow-sm border space-y-6">
+      <div className="flex justify-between items-center border-b pb-3">
+        <h3 className="text-lg font-bold text-slate-800">Brand Logo, About Us & Founder Settings</h3>
+        {savedMsg && <span className="text-sm font-medium text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">{savedMsg}</span>}
+      </div>
+
+      {/* Brand Logo Section */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Brand Name</label>
+          <input
+            type="text"
+            value={form.brandName}
+            onChange={(e) => setForm({ ...form, brandName: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Tagline</label>
+          <input
+            type="text"
+            value={form.tagline}
+            onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-slate-700 mb-1">Brand Logo (Upload Image)</label>
+          <div className="flex items-center gap-4">
+            {form.logoUrl ? (
+              <img src={form.logoUrl} alt="Logo" className="h-14 w-14 object-contain border rounded-lg p-1 bg-slate-50" />
+            ) : (
+              <div className="h-14 w-14 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400">No Logo</div>
+            )}
+            <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, "logoUrl")} className="text-sm" />
+            {form.logoUrl && (
+              <button type="button" onClick={() => setForm({ ...form, logoUrl: "" })} className="text-xs text-red-600 underline">
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* About Us & Notes Section */}
+      <div className="space-y-3 border-t pt-4">
+        <h4 className="font-semibold text-slate-800">About Us & Important Notes</h4>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">About Us Heading</label>
+          <input
+            type="text"
+            value={form.aboutTitle}
+            onChange={(e) => setForm({ ...form, aboutTitle: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">About Us Description</label>
+          <textarea
+            rows={3}
+            value={form.aboutDescription}
+            onChange={(e) => setForm({ ...form, aboutDescription: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Notes / Highlights</label>
+          <textarea
+            rows={2}
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Founder Details Section */}
+      <div className="space-y-3 border-t pt-4">
+        <h4 className="font-semibold text-slate-800">Founder Details</h4>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Founder Name</label>
+            <input
+              type="text"
+              value={form.founderName}
+              onChange={(e) => setForm({ ...form, founderName: e.target.value })}
+              className="w-full border rounded-lg px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Designation / Role</label>
+            <input
+              type="text"
+              value={form.founderRole}
+              onChange={(e) => setForm({ ...form, founderRole: e.target.value })}
+              className="w-full border rounded-lg px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Founder Bio / Message</label>
+          <textarea
+            rows={2}
+            value={form.founderBio}
+            onChange={(e) => setForm({ ...form, founderBio: e.target.value })}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Founder Photo</label>
+          <div className="flex items-center gap-4">
+            {form.founderPhoto ? (
+              <img src={form.founderPhoto} alt="Founder" className="h-16 w-16 rounded-full object-cover border" />
+            ) : (
+              <div className="h-16 w-16 rounded-full bg-slate-100 flex items-center justify-center text-xs text-slate-400">No Photo</div>
+            )}
+            <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, "founderPhoto")} className="text-sm" />
+            {form.founderPhoto && (
+              <button type="button" onClick={() => setForm({ ...form, founderPhoto: "" })} className="text-xs text-red-600 underline">
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" className="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800">
+        Save All Settings
+      </button>
+    </form>
+  );
+}
+
+// 2. Public About Us & Founder Page
+function AboutUsView({ settings }) {
+  return (
+    <div className="max-w-4xl mx-auto p-6 space-y-6">
+      <div className="bg-white p-6 rounded-2xl shadow-sm border space-y-3">
+        <h2 className="text-2xl font-bold text-slate-900">{settings.aboutTitle}</h2>
+        <p className="text-slate-600 whitespace-pre-line leading-relaxed">{settings.aboutDescription}</p>
+        {settings.notes && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+            <strong className="block mb-1">Important Notes:</strong>
+            <p className="whitespace-pre-line">{settings.notes}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white p-6 rounded-2xl shadow-sm border flex flex-col sm:flex-row items-center gap-6">
+        {settings.founderPhoto ? (
+          <img src={settings.founderPhoto} alt={settings.founderName} className="w-28 h-28 rounded-full object-cover border-4 border-slate-100 shadow-sm" />
+        ) : (
+          <div className="w-28 h-28 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-xl">
+            {settings.founderName?.charAt(0) || "F"}
+          </div>
+        )}
+        <div className="text-center sm:text-left">
+          <h3 className="text-xl font-bold text-slate-900">{settings.founderName}</h3>
+          <p className="text-sm font-medium text-indigo-600 mb-2">{settings.founderRole}</p>
+          <p className="text-slate-600 text-sm whitespace-pre-line">{settings.founderBio}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 export default function App() {
   const [activePortal, setActivePortal] = useState('customer');
+ const [siteSettings, setSiteSettings] = React.useState(() => {
+  try {
+    const saved = localStorage.getItem("uraan_site_settings");
+    return saved ? { ...DEFAULT_SITE_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SITE_SETTINGS;
+  } catch {
+    return DEFAULT_SITE_SETTINGS;
+  }
+});
 
+const handleSaveSiteSettings = (newSettings) => {
+  setSiteSettings(newSettings);
+  localStorage.setItem("uraan_site_settings", JSON.stringify(newSettings));
+};
   const [packages, setPackages] = useState(() => loadStore(KEYS.PACKAGES, SEED_PACKAGES));
   const [bookings, setBookings] = useState(() => loadStore(KEYS.BOOKINGS, SEED_BOOKINGS));
   const [customers, setCustomers] = useState(() => loadStore(KEYS.CUSTOMERS, SEED_CUSTOMERS));
@@ -1250,6 +1467,7 @@ export default function App() {
           <div className="flex items-center bg-[#fffaf3] border border-[#e8e2d9] rounded-xl p-1 gap-1">
             {[
               { id: 'customer', label: 'Customer Site' },
+              { id: 'about', label: 'About Us' },
               { id: 'retailer', label: 'Retailer Portal' },
               { id: 'admin', label: 'Admin Portal' }
             ].map((item) => (
