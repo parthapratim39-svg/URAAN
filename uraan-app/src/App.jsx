@@ -2634,6 +2634,189 @@ function RetailerPortalView({
 // ============================================================================
 // PORTAL 3: ADMIN PORTAL
 // ============================================================================
+const ADMIN_SECRET_CODE = "URAAN2026"; // Nijer secret code ekhane set korun
+
+function AdminAuth({ onSuccess, showToast }) {
+  const [mode, setMode] = useState("login"); // "login" | "signup" | "reset"
+  const [admins, setAdmins] = useState(() => {
+    const saved = localStorage.getItem("uraan_admins");
+    return saved
+      ? JSON.parse(saved)
+      : [{ name: "Super Admin", email: "admin@uraantravels.in", password: "Uraan@123" }];
+  });
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [secretCode, setSecretCode] = useState("");
+
+  const saveAdmins = (updatedList) => {
+    setAdmins(updatedList);
+    localStorage.setItem("uraan_admins", JSON.stringify(updatedList));
+  };
+
+  const switchMode = (newMode) => {
+    setMode(newMode);
+    setPassword("");
+    setSecretCode("");
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (mode === "login") {
+      const found = admins.find(
+        (a) => a.email.toLowerCase() === cleanEmail && a.password === password
+      );
+      if (!found) {
+        showToast("Invalid email or password!", "error");
+        return;
+      }
+      showToast("Logged in as Admin", "success");
+      onSuccess();
+      return;
+    }
+
+    if (secretCode !== ADMIN_SECRET_CODE) {
+      showToast("Invalid Secret Admin Code!", "error");
+      return;
+    }
+
+    if (password.length < 6) {
+      showToast("Password kompokkhe 6 character-er hote hobe", "error");
+      return;
+    }
+
+    if (mode === "signup") {
+      if (admins.some((a) => a.email.toLowerCase() === cleanEmail)) {
+        showToast("Ei email diye agei Admin account ache!", "error");
+        return;
+      }
+      saveAdmins([...admins, { name: name.trim(), email: cleanEmail, password }]);
+      showToast("Admin account created! Ebar login korun.", "success");
+      switchMode("login");
+    } else if (mode === "reset") {
+      if (!admins.some((a) => a.email.toLowerCase() === cleanEmail)) {
+        showToast("Ei email-e kono Admin account pawa jayni!", "error");
+        return;
+      }
+      const updated = admins.map((a) =>
+        a.email.toLowerCase() === cleanEmail ? { ...a, password } : a
+      );
+      saveAdmins(updated);
+      showToast("Password reset successful! Ebar login korun.", "success");
+      switchMode("login");
+    }
+  };
+
+  return (
+    <section className="max-w-md mx-auto px-4 py-14">
+      <div className="bg-white rounded-3xl border border-[#e8e2d9] shadow-lg p-7">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[#e36414]">
+          Operations Control
+        </span>
+        <h2 className="text-2xl font-extrabold text-[#0f4c5c] mt-1 mb-4">
+          {mode === "login" && "Admin Portal Login"}
+          {mode === "signup" && "Admin Sign Up"}
+          {mode === "reset" && "Reset Admin Password"}
+        </h2>
+
+        <div className="flex gap-2 mb-5 bg-gray-100 p-1 rounded-xl text-sm font-semibold">
+          <button
+            type="button"
+            onClick={() => switchMode("login")}
+            className={`flex-1 py-1.5 rounded-lg ${
+              mode === "login" ? "bg-white shadow text-[#0f4c5c]" : "text-gray-500"
+            }`}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("signup")}
+            className={`flex-1 py-1.5 rounded-lg ${
+              mode === "signup" ? "bg-white shadow text-[#0f4c5c]" : "text-gray-500"
+            }`}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "signup" && (
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full p-2.5 border rounded-xl text-sm"
+              required
+            />
+          )}
+
+          <input
+            type="email"
+            placeholder="Admin Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-2.5 border rounded-xl text-sm"
+            required
+          />
+
+          <input
+            type="password"
+            placeholder={mode === "reset" ? "New Password" : "Password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-2.5 border rounded-xl text-sm"
+            required
+          />
+
+          {(mode === "signup" || mode === "reset") && (
+            <input
+              type="password"
+              placeholder="Secret Admin Code"
+              value={secretCode}
+              onChange={(e) => setSecretCode(e.target.value)}
+              className="w-full p-2.5 border rounded-xl text-sm"
+              required
+            />
+          )}
+
+          <button
+            type="submit"
+            className="w-full py-2.5 bg-[#0f4c5c] text-white rounded-xl text-sm font-bold hover:opacity-95"
+          >
+            {mode === "login" && "Login as Admin"}
+            {mode === "signup" && "Create Admin Account"}
+            {mode === "reset" && "Update Password"}
+          </button>
+        </form>
+
+        <div className="mt-4 text-center">
+          {mode === "login" ? (
+            <button
+              type="button"
+              onClick={() => switchMode("reset")}
+              className="text-xs font-semibold text-[#e36414] hover:underline"
+            >
+              Forgot / Reset Admin Password?
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => switchMode("login")}
+              className="text-xs font-semibold text-[#0f4c5c] hover:underline"
+            >
+              Back to Admin Login
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 function AdminPortalView({
   isAdminLoggedIn,
   setIsAdminLoggedIn,
@@ -2682,6 +2865,9 @@ function AdminPortalView({
   const [commMap, setCommMap] = useState({});
 
   if (!isAdminLoggedIn) {
+    if (!isAdminLoggedIn) {
+    return <AdminAuth onSuccess={() => setIsAdminLoggedIn(true)} showToast={showToast} />;
+  }
     return (
       <section className="max-w-md mx-auto px-4 py-14">
         <div className="bg-white rounded-3xl border border-[#e8e2d9] shadow-lg p-7">
@@ -2716,7 +2902,7 @@ function AdminPortalView({
         </div>
       </section>
     );
-  }
+
 
   const totalRevenue = (bookings || []).filter((b) => b.status !== 'Cancelled').reduce((s, b) => s + (Number(b.totalAmount) || 0), 0);
   const attentionCount = (customRequests || []).filter((r) => r.status === 'Pending' || r.status === 'Revision Requested').length;
