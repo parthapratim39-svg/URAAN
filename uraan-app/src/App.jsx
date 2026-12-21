@@ -1581,6 +1581,8 @@ const handleSaveSiteSettings = (newSettings) => {
 
         {activePortal === 'admin' && (
           <AdminPortalView
+          siteSettings={siteSettings}
+onSaveSiteSettings={handleSaveSiteSettings}
             isAdminLoggedIn={adminSession}
             setIsAdminLoggedIn={setAdminSession}
             packages={packages}
@@ -3036,6 +3038,8 @@ function AdminAuth({ onSuccess, showToast }) {
   );
 }
 function AdminPortalView({
+  siteSettings,
+onSaveSiteSettings,
   isAdminLoggedIn,
   setIsAdminLoggedIn,
   packages,
@@ -3220,6 +3224,9 @@ function AdminPortalView({
           { id: 'retailers', label: `Retailers (${retailers.length})` },
           { id: 'requests', label: `Custom Requests & Plans (${customRequests.length})`, badge: attentionCount },
           { id: 'database', label: 'Database (Firebase)', dot: fbConfig.connected ? 'green' : 'slate' }
+        ,
+        { id: 'database', label: 'Database (Firebase)', dot: fbConfig.connected ? 'green' : 'slate' },
+{ id: 'brand', label: 'Brand & About' }
         ].map((t) => (
           <button
             key={t.id}
@@ -3580,7 +3587,9 @@ function AdminPortalView({
           showToast={showToast}
         />
       )}
-
+{tab === 'brand' && (
+  <AdminBrandAboutTab settings={siteSettings} onSave={onSaveSiteSettings} />
+)}
       {/* CUSTOMISED PLAN BUILDER MODAL */}
       {builderTarget && (
         <AdminPlanBuilderModal
