@@ -3621,6 +3621,7 @@ function AdminPlanBuilderModal({ target, onClose, onSave }) {
 // ============================================================================
 // ADMIN DATABASE (FIREBASE CLOUD FIRESTORE REST) TAB
 // ============================================================================
+}
 function AdminDatabaseTab({
   fbConfig,
   setFbConfig,
