@@ -2864,44 +2864,11 @@ function AdminPortalView({
   const [topUpMap, setTopUpMap] = useState({});
   const [commMap, setCommMap] = useState({});
 
-  if (!isAdminLoggedIn) {
+ 
     if (!isAdminLoggedIn) {
     return <AdminAuth onSuccess={() => setIsAdminLoggedIn(true)} showToast={showToast} />;
   }
-    return (
-      <section className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-3xl border border-[#e8e2d9] shadow-lg p-7">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#e36414]">Operations Control</span>
-          <h2 className="text-2xl font-extrabold text-[#0f4c5c] mt-1">Admin Portal Login</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (email === 'admin@uraantravels.in' && password === 'Uraan@123') {
-                setIsAdminLoggedIn(true);
-                showToast('Logged in as Admin', 'success');
-              } else {
-                showToast('Invalid admin credentials', 'error');
-              }
-            }}
-            className="mt-4 space-y-3 text-xs"
-          >
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@uraantravels.in" className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffaf3] border border-[#e8e2d9]" />
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffaf3] border border-[#e8e2d9]" />
-            <button type="submit" className="w-full py-3 rounded-xl bg-[#0f4c5c] text-white font-bold text-sm">Login as Admin</button>
-          </form>
-          <button
-            type="button"
-            onClick={() => {
-              setIsAdminLoggedIn(true);
-              showToast('Demo Admin login successful', 'success');
-            }}
-            className="mt-3 w-full py-2.5 rounded-xl bg-[#fffaf3] border border-[#e8e2d9] text-xs font-bold text-[#0f4c5c]"
-          >
-            One-Click Demo Admin Login (admin@uraantravels.in / Uraan@123)
-          </button>
-        </div>
-      </section>
-    );
+   
 
 
   const totalRevenue = (bookings || []).filter((b) => b.status !== 'Cancelled').reduce((s, b) => s + (Number(b.totalAmount) || 0), 0);
@@ -3621,7 +3588,7 @@ function AdminPlanBuilderModal({ target, onClose, onSave }) {
 // ============================================================================
 // ADMIN DATABASE (FIREBASE CLOUD FIRESTORE REST) TAB
 // ============================================================================
-}
+
 function AdminDatabaseTab({
   fbConfig,
   setFbConfig,
