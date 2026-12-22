@@ -3338,6 +3338,7 @@ function AdminHeroTab({
 // TOP-LEVEL COMPONENT: ADMIN PACKAGES TAB
 // ============================================================================
 function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
+  const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState("");
   const [destination, setDestination] = useState("");
   const [category, setCategory] = useState("Hills");
@@ -3345,6 +3346,29 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
   const [mrp, setMrp] = useState(12000);
   const [discountPercent, setDiscountPercent] = useState(10);
   const [image, setImage] = useState("");
+
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setDestination("");
+    setCategory("Hills");
+    setDuration("3N / 4D");
+    setMrp(12000);
+    setDiscountPercent(10);
+    setImage("");
+  };
+
+  const handleEdit = (p) => {
+    setEditingId(p.id);
+    setTitle(p.title || "");
+    setDestination(p.destination || "");
+    setCategory(p.category || "Hills");
+    setDuration(p.duration || "3N / 4D");
+    setMrp(p.mrp || 10000);
+    setDiscountPercent(p.discountPercent ?? 0);
+    setImage(p.image || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleUpload = async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -3358,34 +3382,64 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
     }
   };
 
-  const handleAdd = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const pkg = {
-      id: "pkg-" + Date.now(),
-      title: title.trim(),
-      destination: destination.trim(),
-      category,
-      duration: duration.trim(),
-      mrp: Number(mrp) || 10000,
-      discountPercent: Math.min(80, Math.max(0, Number(discountPercent) || 0)),
-      rating: 4.8,
-      active: true,
-      image: image.trim() || "https://images.unsplash.com/photo-1506461883276-594a12b11cf3?auto=format&fit=crop&w=900&q=80",
-      inclusions: ["Handpicked Hotel Stay", "Daily Breakfast", "Private Transfers"],
-      itinerary: ["Day 1: Arrival & check-in.", "Day 2: Guided sightseeing.", "Final Day: Departure."]
-    };
-    setPackages((prev) => [pkg, ...prev]);
-    onSyncDoc("packages", pkg.id, pkg);
-    setTitle("");
-    setDestination("");
-    setImage("");
-    showToast("Package added to storefront!", "success");
+    if (editingId) {
+      const existing = packages.find((x) => x.id === editingId) || {};
+      const updated = {
+        ...existing,
+        id: editingId,
+        title: title.trim(),
+        destination: destination.trim(),
+        category,
+        duration: duration.trim(),
+        mrp: Number(mrp) || 10000,
+        discountPercent: Math.min(80, Math.max(0, Number(discountPercent) || 0)),
+        image: image.trim() || existing.image || "https://images.unsplash.com/photo-1506461883276-594a12b11cf3?auto=format&fit=crop&w=900&q=80",
+      };
+      setPackages((prev) => prev.map((x) => (x.id === editingId ? updated : x)));
+      onSyncDoc("packages", editingId, updated);
+      resetForm();
+      showToast("Package updated successfully!", "success");
+    } else {
+      const pkg = {
+        id: "pkg-" + Date.now(),
+        title: title.trim(),
+        destination: destination.trim(),
+        category,
+        duration: duration.trim(),
+        mrp: Number(mrp) || 10000,
+        discountPercent: Math.min(80, Math.max(0, Number(discountPercent) || 0)),
+        rating: 4.8,
+        active: true,
+        image: image.trim() || "https://images.unsplash.com/photo-1506461883276-594a12b11cf3?auto=format&fit=crop&w=900&q=80",
+        inclusions: ["Handpicked Hotel Stay", "Daily Breakfast", "Private Transfers"],
+        itinerary: ["Day 1: Arrival & check-in.", "Day 2: Guided sightseeing.", "Final Day: Departure."]
+      };
+      setPackages((prev) => [pkg, ...prev]);
+      onSyncDoc("packages", pkg.id, pkg);
+      resetForm();
+      showToast("Package added to storefront!", "success");
+    }
   };
 
   return (
     <div className="space-y-6 text-xs">
-      <form onSubmit={handleAdd} className="bg-white rounded-3xl border border-[#e8e2d9] p-6 space-y-4">
-        <h3 className="text-lg font-extrabold text-[#0f4c5c]">Add New Package</h3>
+      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-[#e8e2d9] p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-extrabold text-[#0f4c5c]">
+            {editingId ? "Edit Package" : "Add New Package"}
+          </h3>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="px-3 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold"
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Package Title" className="px-3 py-2.5 rounded-xl bg-[#faf7f2] border border-[#e8e2d9]" />
           <input type="text" required value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Destination" className="px-3 py-2.5 rounded-xl bg-[#faf7f2] border border-[#e8e2d9]" />
@@ -3405,7 +3459,9 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
             Upload Image
             <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </label>
-          <button type="submit" className="px-5 py-2 rounded-xl bg-[#e36414] text-white font-bold">+ Add Package</button>
+          <button type="submit" className="px-5 py-2 rounded-xl bg-[#e36414] text-white font-bold">
+            {editingId ? "Save Changes" : "+ Add Package"}
+          </button>
         </div>
       </form>
 
@@ -3419,7 +3475,7 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
                 <span className="text-[#e36414] font-bold">{p.discountPercent}% OFF</span>
               </div>
               <p className="text-[#0f4c5c]/70">MRP: {formatINR(p.mrp)} → Final: <strong>{formatINR(pr.unitFinal)}</strong></p>
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <input
                   type="number"
                   min={0}
@@ -3431,7 +3487,7 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
                     setPackages((prev) => prev.map((x) => (x.id === p.id ? updated : x)));
                     onSyncDoc("packages", p.id, updated);
                   }}
-                  className="w-20 px-2 py-1 rounded-lg bg-[#faf7f2] border border-[#e8e2d9]"
+                  className="w-16 px-2 py-1 rounded-lg bg-[#faf7f2] border border-[#e8e2d9]"
                 />
                 <button
                   type="button"
@@ -3446,11 +3502,19 @@ function AdminPackagesTab({ packages, setPackages, onSyncDoc, showToast }) {
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleEdit(p)}
+                  className="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold ml-auto"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
+                    if (editingId === p.id) resetForm();
                     setPackages((prev) => prev.filter((x) => x.id !== p.id));
                     showToast("Package deleted.", "info");
                   }}
-                  className="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold ml-auto"
+                  className="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold"
                 >
                   Delete
                 </button>
